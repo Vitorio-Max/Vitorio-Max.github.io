@@ -225,137 +225,229 @@
     <div class="empty" id="emptyState" hidden>No hay cartas que coincidan con el filtro.</div>
   </main>
 
-  <script>
-    const STORAGE_KEY = 'cards_sile_nole_v1';
-    let cards = [];
-    let states = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    let currentFilter = 'all';
-    let searchQuery = '';
+  <script type="module">
+  import '../JavaScript/auth-check.js';
+  import { supabase } from '../JavaScript/supabase.js';
 
-    const gridEl = document.getElementById('grid');
-    const emptyEl = document.getElementById('emptyState');
+  let currentUser = null;
+  let cards = [];
+  // states[id] = true | false (si no existe la clave, está "sin marcar")
+  let states = {};
+  let currentFilter = 'all';
+  let searchQuery = '';
 
-    function saveStates() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(states));
+  const gridEl = document.getElementById('grid');
+  const emptyEl = document.getElementById('emptyState');
+
+  function storageKey() {
+    return `cards_sile_nole_${currentUser.id}`;
+  }
+
+  function saveLocalCache() {
+    localStorage.setItem(storageKey(), JSON.stringify(states));
+  }
+
+  async function getAuthenticatedUser() {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data?.user) {
+      await new Promise((r) => setTimeout(r, 400));
+      const retry = await supabase.auth.getUser();
+      return retry.data?.user ?? null;
+    }
+    return data.user;
+  }
+
+  async function loadStatesFromSupabase() {
+    const { data, error } = await supabase
+      .from('card_states')
+      .select('card_id, owned')
+      .eq('user_id', currentUser.id);
+
+    if (error) {
+      console.warn('Error leyendo Supabase, usando caché local:', error.message);
+      states = JSON.parse(localStorage.getItem(storageKey()) || '{}');
+      return;
     }
 
-    function setCardState(id, value) {
-      if (states[id] === value) {
-        delete states[id]; // pulsar de nuevo desmarca
-      } else {
-        states[id] = value;
-      }
-      saveStates();
+    const remoteStates = {};
+    for (const row of data ?? []) {
+      remoteStates[row.card_id] = Boolean(row.owned);
+    }
+    states = remoteStates;
+    saveLocalCache();
+  }
+
+  async function setCardState(id, ownedValue) {
+    const prev = states[id];
+    const shouldDelete = prev === ownedValue;
+
+    if (shouldDelete) delete states[id];
+    else states[id] = ownedValue;
+
+    saveLocalCache();
+    render();
+
+    const query = shouldDelete
+      ? supabase
+          .from('card_states')
+          .delete()
+          .eq('user_id', currentUser.id)
+          .eq('card_id', id)
+      : supabase.from('card_states').upsert(
+          {
+            user_id: currentUser.id,
+            card_id: id,
+            owned: ownedValue,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id,card_id' }
+        );
+
+    const { error } = await query;
+    if (error) {
+      console.error('Error guardando en Supabase:', error.message);
+      if (prev === undefined) delete states[id];
+      else states[id] = prev;
+      saveLocalCache();
       render();
     }
+  }
 
-    function updateStats() {
-      const total = cards.length;
-      let yes = 0;
-      let no = 0;
-      for (const c of cards) {
-        if (states[c.id] === 'yes') yes++;
-        else if (states[c.id] === 'no') no++;
-      }
-      const pending = total - yes - no;
-
-      document.getElementById('statTotal').textContent = `Total: ${total}`;
-      document.getElementById('statYes').textContent = `Sí le: ${yes}`;
-      document.getElementById('statNo').textContent = `No le: ${no}`;
-      document.getElementById('statPending').textContent = `Sin marcar: ${pending}`;
+  function updateStats() {
+    const total = cards.length;
+    let yes = 0;
+    let no = 0;
+    for (const c of cards) {
+      if (states[c.id] === true) yes++;
+      else if (states[c.id] === false) no++;
     }
+    const pending = total - yes - no;
 
-    function render() {
-      updateStats();
+    document.getElementById('statTotal').textContent = `Total: ${total}`;
+    document.getElementById('statYes').textContent = `Sí le: ${yes}`;
+    document.getElementById('statNo').textContent = `No le: ${no}`;
+    document.getElementById('statPending').textContent = `Sin marcar: ${pending}`;
+  }
 
-      const filtered = cards.filter((c) => {
-        const st = states[c.id] || 'pending';
-        const matchesFilter = currentFilter === 'all' || st === currentFilter;
-        const matchesSearch = !searchQuery || c.name.toLowerCase().includes(searchQuery);
-        return matchesFilter && matchesSearch;
-      });
+  function render() {
+    updateStats();
 
-      gridEl.innerHTML = '';
-      emptyEl.hidden = filtered.length > 0;
-
-      for (const card of filtered) {
-        const st = states[card.id] || '';
-        const item = document.createElement('article');
-        item.className = `card-item ${st ? `status-${st}` : ''}`;
-
-        const frame = document.createElement('div');
-        frame.className = 'card-frame';
-
-        const img = document.createElement('img');
-        img.src = card.file;
-        img.alt = card.name;
-        img.loading = 'lazy';
-        img.onerror = () => {
-          item.style.opacity = '0.45';
-          img.alt = `${card.name} (no encontrada)`;
-        };
-
-        frame.appendChild(img);
-
-        const actions = document.createElement('div');
-        actions.className = 'actions';
-
-        const btnYes = document.createElement('button');
-        btnYes.type = 'button';
-        btnYes.className = `btn-yes ${st === 'yes' ? 'active' : ''}`;
-        btnYes.textContent = 'Sí le';
-        btnYes.addEventListener('click', () => setCardState(card.id, 'yes'));
-
-        const btnNo = document.createElement('button');
-        btnNo.type = 'button';
-        btnNo.className = `btn-no ${st === 'no' ? 'active' : ''}`;
-        btnNo.textContent = 'No le';
-        btnNo.addEventListener('click', () => setCardState(card.id, 'no'));
-
-        actions.append(btnYes, btnNo);
-        item.append(frame, actions);
-        gridEl.appendChild(item);
-      }
-    }
-
-    document.querySelectorAll('.filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        render();
-      });
+    const filtered = cards.filter((c) => {
+      const val = states[c.id];
+      const st = val === true ? 'yes' : val === false ? 'no' : 'pending';
+      const matchesFilter = currentFilter === 'all' || st === currentFilter;
+      const matchesSearch = !searchQuery || c.name.toLowerCase().includes(searchQuery);
+      return matchesFilter && matchesSearch;
     });
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      searchQuery = e.target.value.trim().toLowerCase();
+    gridEl.innerHTML = '';
+    emptyEl.hidden = filtered.length > 0;
+
+    for (const card of filtered) {
+      const val = states[card.id];
+      const st = val === true ? 'yes' : val === false ? 'no' : '';
+
+      const item = document.createElement('article');
+      item.className = `card-item ${st ? `status-${st}` : ''}`;
+
+      const frame = document.createElement('div');
+      frame.className = 'card-frame';
+
+      const img = document.createElement('img');
+      img.src = card.file;
+      img.alt = card.name;
+      img.loading = 'lazy';
+      img.onerror = () => {
+        item.style.opacity = '0.45';
+        img.alt = `${card.name} (no encontrada)`;
+      };
+
+      frame.appendChild(img);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const btnYes = document.createElement('button');
+      btnYes.type = 'button';
+      btnYes.className = `btn-yes ${val === true ? 'active' : ''}`;
+      btnYes.textContent = 'Sí le';
+      btnYes.addEventListener('click', () => setCardState(card.id, true));
+
+      const btnNo = document.createElement('button');
+      btnNo.type = 'button';
+      btnNo.className = `btn-no ${val === false ? 'active' : ''}`;
+      btnNo.textContent = 'No le';
+      btnNo.addEventListener('click', () => setCardState(card.id, false));
+
+      actions.append(btnYes, btnNo);
+      item.append(frame, actions);
+      gridEl.appendChild(item);
+    }
+  }
+
+  document.querySelectorAll('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
       render();
     });
+  });
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      if (!confirm('¿Borrar todas las marcas de Sí le / No le?')) return;
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    if (!currentUser) return;
+    if (!confirm('¿Borrar todas las marcas de Sí le / No le?')) return;
+
+    const { error } = await supabase
+      .from('card_states')
+      .delete()
+      .eq('user_id', currentUser.id);
+
+    if (error) {
+      alert('Error al limpiar: ' + error.message);
+      return;
+    }
+
+    states = {};
+    localStorage.removeItem(storageKey());
+    render();
+  });
+
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') {
+      currentUser = null;
       states = {};
-      saveStates();
       render();
-    });
-
-    async function init() {
-      try {
-        const res = await fetch('./cards.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('No se pudo cargar cards.json');
-        const data = await res.json();
-        cards = Array.isArray(data) ? data : [data];
-        render();
-      } catch (err) {
-        gridEl.innerHTML = '';
-        emptyEl.hidden = false;
-        emptyEl.textContent =
-          'No se pudo leer cards.json. Ejecuta el comando PowerShell y abre la carpeta con un servidor local (o GitHub Pages).';
-        console.error(err);
-      }
     }
+  });
 
-    init();
-  </script>
+  async function init() {
+    try {
+      currentUser = await getAuthenticatedUser();
+      if (!currentUser) return;
+
+      const res = await fetch('./cards.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('No se pudo cargar cards.json');
+      const data = await res.json();
+      cards = Array.isArray(data) ? data : [data];
+
+      await loadStatesFromSupabase();
+      render();
+    } catch (err) {
+      gridEl.innerHTML = '';
+      emptyEl.hidden = false;
+      emptyEl.textContent =
+        'No se pudo cargar cards.json o sincronizar con Supabase.';
+      console.error(err);
+    }
+  }
+
+  init();
+</script>
 </body>
 </html>
