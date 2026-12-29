@@ -21,7 +21,6 @@
 
       --display: "Fraunces", Georgia, "Times New Roman", serif;
       --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-      --cols: 6;
     }
 
     * { box-sizing: border-box; }
@@ -56,7 +55,7 @@
       background: var(--paper);
       color: var(--ink);
       box-shadow: 0 6px 0 var(--felt-deep);
-      padding: 18px 24px 16px;
+      padding: 18px 20px 16px;
       transition: padding 0.2s ease;
     }
 
@@ -73,7 +72,6 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 4px 16px;
-      transition: opacity 0.2s ease;
     }
 
     h1 {
@@ -185,6 +183,7 @@
     }
     .btn:active { transform: scale(0.97); }
     .btn.ghost { background: transparent; color: var(--ink); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
 
     .count { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
 
@@ -215,7 +214,7 @@
     main {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 28px 24px 64px;
+      padding: 28px 20px 64px;
     }
 
     .group + .group { margin-top: 40px; }
@@ -238,12 +237,15 @@
     }
     .group-head span { font-size: 0.9rem; color: #cfe0d3; font-weight: 500; }
 
+    /* Columnas automáticas: se adaptan al ancho sin controles */
     .grid {
       display: grid;
-      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-      gap: 26px 22px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 24px 20px;
     }
-    @media (max-width: 720px) { .grid { gap: 18px 14px; } }
+    @media (max-width: 720px) {
+      .grid { gap: 18px 12px; }
+    }
 
     .card {
       display: flex;
@@ -296,8 +298,7 @@
       border: 3px solid var(--mustard-ink);
       pointer-events: none;
       opacity: 0;
-      transform-origin: center;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s ease;
     }
     .card.is-owned .stamp { opacity: 1; }
 
@@ -358,8 +359,11 @@
       max-width: min(92vw, 560px);
       width: 100%;
       color: var(--paper);
+      overflow: visible;
     }
     dialog.viewer::backdrop { background: rgba(10, 22, 15, 0.82); }
+
+    .viewer-wrap { position: relative; }
 
     .viewer-body {
       background: var(--paper);
@@ -377,13 +381,7 @@
       border-radius: 8px;
       background: #d8cfb4;
     }
-    .viewer-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .viewer-meta h3 {
+    .viewer-body h3 {
       margin: 0;
       font-family: var(--display);
       font-size: 1.15rem;
@@ -397,8 +395,8 @@
     }
     .viewer-close {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: -14px;
+      right: -14px;
       width: 36px;
       height: 36px;
       border-radius: 50%;
@@ -407,15 +405,15 @@
       color: var(--ink);
       font-size: 1.1rem;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
-    .viewer-wrap { position: relative; }
 
     /* ---------- Aviso ---------- */
     .toast {
       position: fixed;
       left: 50%;
       bottom: 22px;
-      transform: translate(-50%, 140%);
+      transform: translate(-50%, 160%);
       background: var(--ink);
       color: var(--paper);
       padding: 10px 14px 10px 18px;
@@ -453,7 +451,7 @@
         <p class="summary" id="summary" aria-live="polite">Cargando cartas…</p>
       </div>
 
-      <div class="progress" role="progressbar" aria-label="Progreso del álbum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+      <div class="progress" role="progressbar" aria-label="Progreso del álbum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <span id="bar" style="width:0%"></span>
       </div>
 
@@ -470,25 +468,16 @@
             <button type="button" class="search-clear" id="searchClear" aria-label="Borrar búsqueda" hidden>✕</button>
           </div>
 
-          <select id="sortSelect" aria-label="Ordenar cartas">
-            <option value="number">Orden del álbum</option>
-            <option value="name">Por nombre</option>
-            <option value="owned">Marcadas primero</option>
-          </select>
-
-          <select id="colsSelect" aria-label="Columnas">
-            <option value="2">2 columnas</option>
-            <option value="3">3 columnas</option>
-            <option value="4">4 columnas</option>
-            <option value="6">6 columnas</option>
-          </select>
-
           <span class="count" id="count" aria-live="polite"></span>
         </div>
 
         <div class="right-controls">
           <span class="sync" id="sync" data-state="saved">Guardado</span>
-          <button type="button" class="btn ghost" id="copyMissing">Copiar faltantes</button>
+          <select id="sortSelect" aria-label="Ordenar cartas">
+            <option value="number">Orden del álbum</option>
+            <option value="name">Por nombre</option>
+            <option value="owned">Marcadas primero</option>
+          </select>
           <button type="button" class="btn ghost" id="clearBtn">Limpiar marcas</button>
         </div>
       </div>
@@ -504,9 +493,7 @@
       <button type="button" class="viewer-close" id="viewerClose" aria-label="Cerrar">✕</button>
       <div class="viewer-body">
         <img id="viewerImg" alt="" />
-        <div class="viewer-meta">
-          <h3 id="viewerName"></h3>
-        </div>
+        <h3 id="viewerName"></h3>
         <div class="viewer-nav">
           <button type="button" class="btn ghost" id="viewerPrev">← Anterior</button>
           <button type="button" class="btn" id="viewerToggle">La tengo</button>
@@ -531,13 +518,11 @@
     const contentEl = $('content');
     const summaryEl = $('summary');
     const barEl = $('bar');
-    const progressEl = $('progress');
     const countEl = $('count');
     const syncEl = $('sync');
     const searchInput = $('searchInput');
     const searchClear = $('searchClear');
     const sortSelect = $('sortSelect');
-    const colsSelect = $('colsSelect');
     const toastEl = $('toast');
     const toastMsg = $('toastMsg');
     const toastAction = $('toastAction');
@@ -692,21 +677,18 @@
       const pct = total ? (owned / total) * 100 : 0;
 
       barEl.style.width = `${pct}%`;
-      progressEl.setAttribute('aria-valuenow', String(Math.round(pct)));
-
       summaryEl.innerHTML =
         `<strong>${owned}</strong> de ${total} cartas · ` +
         `<strong>${total - owned}</strong> pendientes`;
     }
 
     function applyFilterAndSort() {
-      const q = query;
-      let list = cards.filter((c) => {
+      const list = cards.filter((c) => {
         const matchesFilter =
           filter === 'all' ||
           (filter === 'owned' && isOwned(c.id)) ||
           (filter === 'pending' && !isOwned(c.id));
-        const matchesSearch = !q || c.name.toLowerCase().includes(q);
+        const matchesSearch = !query || c.name.toLowerCase().includes(query);
         return matchesFilter && matchesSearch;
       });
 
@@ -775,10 +757,7 @@
       updateSummary();
       visible = applyFilterAndSort();
 
-      const total = cards.length;
-      countEl.textContent = query || filter !== 'all'
-        ? `${visible.length} de ${total}`
-        : '';
+      countEl.textContent = query || filter !== 'all' ? `${visible.length} de ${cards.length}` : '';
 
       // Agrupar por serie conservando el orden actual
       const groups = new Map();
@@ -788,7 +767,7 @@
         groups.get(key).push(card);
       });
 
-      const multiSerie = groups.size > 1 || (groups.size === 1 && !groups.has('SIN SERIE'));
+      const showHeaders = groups.size > 1;
       contentEl.replaceChildren();
 
       if (visible.length === 0) {
@@ -805,7 +784,7 @@
         const section = document.createElement('section');
         section.className = 'group';
 
-        if (multiSerie) {
+        if (showHeaders) {
           const head = document.createElement('div');
           head.className = 'group-head';
           const title = document.createElement('h2');
@@ -875,7 +854,11 @@
 
       const sleeves = [...contentEl.querySelectorAll('.sleeve')];
       const idx = sleeves.indexOf(target);
-      const cols = Number(getComputedStyle(document.documentElement).getPropertyValue('--cols')) || 6;
+      // Número real de columnas que el navegador está usando ahora
+      const gridEl = target.closest('.grid');
+      const cols = gridEl
+        ? getComputedStyle(gridEl).gridTemplateColumns.split(' ').length
+        : 1;
       const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
       if (!(e.key in moves)) return;
 
@@ -883,25 +866,6 @@
       const next = Math.min(sleeves.length - 1, Math.max(0, idx + moves[e.key]));
       sleeves[next]?.focus();
     });
-
-    // ---------- Copiar faltantes ----------
-    async function copyMissing() {
-      const missing = cards.filter((c) => !isOwned(c.id)).map((c) => c.name);
-      if (missing.length === 0) { toast('¡No te faltan cartas!'); return; }
-
-      const text = missing.join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        const area = document.createElement('textarea');
-        area.value = text;
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        area.remove();
-      }
-      toast(`${missing.length} cartas faltantes copiadas.`);
-    }
 
     // ---------- Eventos de controles ----------
     document.querySelectorAll('.segmented button').forEach((btn) => {
@@ -920,15 +884,6 @@
       render();
     });
 
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && searchInput.value) {
-        searchInput.value = '';
-        query = '';
-        searchClear.hidden = true;
-        render();
-      }
-    });
-
     searchClear.addEventListener('click', () => {
       searchInput.value = '';
       query = '';
@@ -942,23 +897,7 @@
       render();
     });
 
-    function setColumns(n) {
-      document.documentElement.style.setProperty('--cols', n);
-      colsSelect.value = String(n);
-      localStorage.setItem('cards_cols', String(n));
-    }
-    colsSelect.addEventListener('change', () => setColumns(Number(colsSelect.value)));
-
-    $('copyMissing').addEventListener('click', copyMissing);
     $('clearBtn').addEventListener('click', clearAll);
-
-    // Atajo: "/" enfoca la búsqueda
-    document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && document.activeElement !== searchInput && !viewer.open) {
-        e.preventDefault();
-        searchInput.focus();
-      }
-    });
 
     // Cabecera compacta al desplazarse
     window.addEventListener('scroll', () => {
@@ -976,9 +915,6 @@
 
     // ---------- Inicio ----------
     async function init() {
-      const savedCols = localStorage.getItem('cards_cols') || (window.innerWidth < 720 ? '3' : '6');
-      setColumns(Number(savedCols));
-
       try {
         currentUser = await getAuthenticatedUser();
         if (!currentUser) {
