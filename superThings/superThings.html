@@ -9,26 +9,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Paleta: mesa de fieltro verde, papel de álbum y tinta */
       --felt: #1f3d2b;
       --felt-deep: #142a1d;
       --paper: #f4ecd8;
       --paper-edge: #fffaf0;
       --ink: #1b1f1a;
       --mustard: #e8b33a;
-      --tomato: #d9472b;
+      --mustard-ink: #3a2a00;
       --muted: #6f6a58;
+      --line: #d9ccaa;
 
       --display: "Fraunces", Georgia, "Times New Roman", serif;
       --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --cols: 6;
     }
 
     * { box-sizing: border-box; }
 
-    html, body { height: 100%; }
-
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: var(--body);
       color: var(--paper);
       background:
@@ -36,11 +36,20 @@
         radial-gradient(ellipse at 50% 120%, var(--felt-deep) 0%, transparent 70%),
         var(--felt);
       background-attachment: fixed;
-      min-height: 100vh;
+    }
+
+    button, input, select { font: inherit; }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .sleeve:focus-visible {
+      outline: 3px solid var(--mustard);
+      outline-offset: 2px;
     }
 
     /* ---------- Cabecera ---------- */
-    header {
+    header.top {
       position: sticky;
       top: 0;
       z-index: 10;
@@ -48,6 +57,7 @@
       color: var(--ink);
       box-shadow: 0 6px 0 var(--felt-deep);
       padding: 18px 24px 16px;
+      transition: padding 0.2s ease;
     }
 
     .toolbar {
@@ -62,7 +72,8 @@
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 6px 16px;
+      gap: 4px 16px;
+      transition: opacity 0.2s ease;
     }
 
     h1 {
@@ -75,11 +86,11 @@
     }
 
     .summary {
+      margin: 0;
       font-size: 0.98rem;
       color: var(--muted);
       font-weight: 500;
     }
-
     .summary strong { color: var(--ink); font-weight: 700; }
 
     .progress {
@@ -87,14 +98,13 @@
       border-radius: 999px;
       background: #e2d7b8;
       overflow: hidden;
-      display: flex;
     }
     .progress span {
+      display: block;
       height: 100%;
+      background: var(--mustard);
       transition: width 0.4s ease;
     }
-    .progress .p-yes { background: var(--mustard); }
-    .progress .p-no { background: var(--tomato); }
 
     .controls {
       display: flex;
@@ -104,99 +114,160 @@
       justify-content: space-between;
     }
 
+    .left-controls, .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
     .segmented {
       display: inline-flex;
       border: 2px solid var(--ink);
       border-radius: 10px;
       overflow: hidden;
+      max-width: 100%;
+      overflow-x: auto;
     }
-
     .segmented button {
       background: transparent;
       color: var(--ink);
       border: 0;
       border-radius: 0;
       padding: 8px 14px;
-      font: inherit;
       font-weight: 600;
       font-size: 0.9rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     .segmented button + button { border-left: 2px solid var(--ink); }
-    .segmented button[aria-pressed="true"] {
-      background: var(--ink);
-      color: var(--paper);
-    }
+    .segmented button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
-    .search-wrap {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    input[type="search"] {
-      font: inherit;
-      padding: 9px 14px;
-      min-width: 220px;
+    select, .search {
+      padding: 8px 12px;
       border: 2px solid var(--ink);
       border-radius: 10px;
       background: var(--paper-edge);
       color: var(--ink);
-    }
-    input[type="search"]::placeholder { color: var(--muted); }
-
-    .link-btn {
-      background: none;
-      border: 0;
-      padding: 8px 4px;
-      font: inherit;
-      font-weight: 600;
       font-size: 0.9rem;
-      color: var(--tomato);
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      font-weight: 500;
+    }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search { padding-right: 34px; min-width: 200px; }
+    .search::placeholder { color: var(--muted); }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--line);
+      color: var(--ink);
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1;
       cursor: pointer;
     }
+    .search-clear[hidden] { display: none; }
 
-    button:focus-visible,
-    input:focus-visible {
-      outline: 3px solid var(--mustard);
-      outline-offset: 2px;
+    .btn {
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease;
     }
+    .btn:active { transform: scale(0.97); }
+    .btn.ghost { background: transparent; color: var(--ink); }
 
-    /* ---------- Cuadrícula de cartas ---------- */
+    .count { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+    .sync {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sync::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8fbf9a;
+    }
+    .sync[data-state="saving"]::before { background: var(--mustard); }
+    .sync[data-state="offline"]::before { background: var(--tomato); }
+    .sync[data-state="offline"] { color: var(--tomato); }
+
+    /* Cabecera compacta al hacer scroll */
+    header.top.is-compact { padding-top: 10px; padding-bottom: 10px; }
+    header.top.is-compact .title-row { display: none; }
+
+    /* ---------- Cuadrícula ---------- */
     main {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 32px 24px 64px;
+      padding: 28px 24px 64px;
     }
+
+    .group + .group { margin-top: 40px; }
+
+    .group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(244, 236, 216, 0.25);
+    }
+    .group-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      font-variation-settings: "opsz" 72;
+    }
+    .group-head span { font-size: 0.9rem; color: #cfe0d3; font-weight: 500; }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
       gap: 26px 22px;
     }
-
-    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    @media (max-width: 720px)  { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; } }
-    @media (max-width: 460px)  { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .grid { gap: 18px 14px; } }
 
     .card {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       margin: 0;
     }
 
     .sleeve {
       position: relative;
+      display: block;
+      width: 100%;
       aspect-ratio: 2 / 3;
+      border: 0;
       border-radius: 8px;
       background: var(--paper-edge);
       padding: 6px;
+      cursor: pointer;
       box-shadow: 4px 4px 0 var(--felt-deep);
-      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
     }
+    .sleeve:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--felt-deep); }
+    .sleeve:active { transform: scale(0.98); }
 
     .sleeve img {
       width: 100%;
@@ -207,11 +278,8 @@
       background: #d8cfb4;
     }
 
-    .card:hover .sleeve { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--felt-deep); }
+    .card.is-owned .sleeve { outline: 3px solid var(--mustard); outline-offset: 2px; }
 
-    .card.is-no .sleeve img { filter: grayscale(0.85) contrast(0.9); opacity: 0.6; }
-
-    /* Sello que aparece sobre la carta al marcarla */
     .stamp {
       position: absolute;
       top: 14px;
@@ -223,47 +291,49 @@
       font-weight: 800;
       font-size: 0.95rem;
       white-space: nowrap;
-      border: 3px solid currentColor;
+      color: var(--mustard-ink);
+      background: var(--mustard);
+      border: 3px solid var(--mustard-ink);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transform-origin: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
-    .card.is-yes .stamp { opacity: 1; color: #7a5300; background: var(--mustard); }
-    .card.is-no  .stamp { opacity: 1; color: #fff; background: var(--tomato); transform: translateX(-50%) rotate(6deg); }
+    .card.is-owned .stamp { opacity: 1; }
 
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+    .card-foot {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .actions button {
-      font: inherit;
-      font-weight: 700;
+    .card-name {
+      margin: 0;
       font-size: 0.85rem;
-      padding: 8px 6px;
+      line-height: 1.3;
+      font-weight: 500;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .expand {
+      flex: none;
+      width: 30px;
+      height: 30px;
+      border: 2px solid rgba(244, 236, 216, 0.4);
       border-radius: 8px;
-      border: 2px solid transparent;
+      background: transparent;
+      color: var(--paper);
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      font-size: 0.9rem;
+      line-height: 1;
     }
-    .actions button:active { transform: scale(0.96); }
+    .expand:hover { background: rgba(244, 236, 216, 0.12); }
 
-    .btn-yes {
-      background: rgba(232, 179, 58, 0.15);
-      color: var(--mustard);
-      border-color: rgba(232, 179, 58, 0.5) !important;
-    }
-    .btn-yes[aria-pressed="true"] { background: var(--mustard); color: #3a2a00; border-color: var(--mustard) !important; }
-
-    .btn-no {
-      background: rgba(217, 71, 43, 0.15);
-      color: #ff9a86;
-      border-color: rgba(217, 71, 43, 0.5) !important;
-    }
-    .btn-no[aria-pressed="true"] { background: var(--tomato); color: #fff; border-color: var(--tomato) !important; }
-
-    .card.is-error .sleeve { opacity: 0.45; }
+    .card.is-error .sleeve { opacity: 0.5; }
 
     .state {
       grid-column: 1 / -1;
@@ -278,6 +348,97 @@
       margin: 0 0 6px;
       color: var(--paper);
     }
+    .state p { margin: 0; }
+
+    /* ---------- Visor ---------- */
+    dialog.viewer {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      max-width: min(92vw, 560px);
+      width: 100%;
+      color: var(--paper);
+    }
+    dialog.viewer::backdrop { background: rgba(10, 22, 15, 0.82); }
+
+    .viewer-body {
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      box-shadow: 8px 8px 0 var(--felt-deep);
+    }
+    .viewer-body img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #d8cfb4;
+    }
+    .viewer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .viewer-meta h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .viewer-nav {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .viewer-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .viewer-wrap { position: relative; }
+
+    /* ---------- Aviso ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 140%);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 14px 10px 18px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease;
+      z-index: 20;
+      max-width: calc(100vw - 32px);
+      font-size: 0.95rem;
+    }
+    .toast.show { transform: translate(-50%, 0); }
+    .toast button {
+      background: var(--mustard);
+      color: var(--mustard-ink);
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
@@ -285,58 +446,146 @@
   </style>
 </head>
 <body>
-  <header>
+  <header class="top" id="top">
     <div class="toolbar">
       <div class="title-row">
         <h1>Mi álbum</h1>
         <p class="summary" id="summary" aria-live="polite">Cargando cartas…</p>
       </div>
 
-      <div class="progress" role="img" aria-label="Progreso del álbum" id="progress">
-        <span class="p-yes" id="barYes" style="width:0%"></span>
-        <span class="p-no" id="barNo" style="width:0%"></span>
+      <div class="progress" role="progressbar" aria-label="Progreso del álbum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+        <span id="bar" style="width:0%"></span>
       </div>
 
       <div class="controls">
-        <div class="segmented" role="group" aria-label="Filtrar cartas">
-          <button type="button" data-filter="all" aria-pressed="true">Todas</button>
-          <button type="button" data-filter="yes" aria-pressed="false">Sí le</button>
-          <button type="button" data-filter="no" aria-pressed="false">No le</button>
-          <button type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
+        <div class="left-controls">
+          <div class="segmented" role="group" aria-label="Filtrar cartas">
+            <button type="button" data-filter="all" aria-pressed="true">Todas</button>
+            <button type="button" data-filter="owned" aria-pressed="false">Marcadas</button>
+            <button type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
+          </div>
+
+          <div class="search-box">
+            <input id="searchInput" class="search" type="search" placeholder="Buscar carta…" autocomplete="off" aria-label="Buscar carta" />
+            <button type="button" class="search-clear" id="searchClear" aria-label="Borrar búsqueda" hidden>✕</button>
+          </div>
+
+          <select id="sortSelect" aria-label="Ordenar cartas">
+            <option value="number">Orden del álbum</option>
+            <option value="name">Por nombre</option>
+            <option value="owned">Marcadas primero</option>
+          </select>
+
+          <select id="colsSelect" aria-label="Columnas">
+            <option value="2">2 columnas</option>
+            <option value="3">3 columnas</option>
+            <option value="4">4 columnas</option>
+            <option value="6">6 columnas</option>
+          </select>
+
+          <span class="count" id="count" aria-live="polite"></span>
         </div>
 
-        <div class="search-wrap">
-          <input id="searchInput" type="search" placeholder="Buscar carta…" autocomplete="off" aria-label="Buscar carta" />
-          <button type="button" class="link-btn" id="resetBtn">Limpiar marcas</button>
+        <div class="right-controls">
+          <span class="sync" id="sync" data-state="saved">Guardado</span>
+          <button type="button" class="btn ghost" id="copyMissing">Copiar faltantes</button>
+          <button type="button" class="btn ghost" id="clearBtn">Limpiar marcas</button>
         </div>
       </div>
     </div>
   </header>
 
   <main>
-    <div class="grid" id="grid"></div>
+    <div id="content"></div>
   </main>
+
+  <dialog class="viewer" id="viewer" aria-label="Vista ampliada de la carta">
+    <div class="viewer-wrap">
+      <button type="button" class="viewer-close" id="viewerClose" aria-label="Cerrar">✕</button>
+      <div class="viewer-body">
+        <img id="viewerImg" alt="" />
+        <div class="viewer-meta">
+          <h3 id="viewerName"></h3>
+        </div>
+        <div class="viewer-nav">
+          <button type="button" class="btn ghost" id="viewerPrev">← Anterior</button>
+          <button type="button" class="btn" id="viewerToggle">La tengo</button>
+          <button type="button" class="btn ghost" id="viewerNext">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastAction" hidden></button>
+  </div>
 
   <script type="module">
     import '../JavaScript/auth-check.js';
     import { supabase } from '../JavaScript/supabase.js';
 
-    const gridEl = document.getElementById('grid');
-    const summaryEl = document.getElementById('summary');
-    const barYes = document.getElementById('barYes');
-    const barNo = document.getElementById('barNo');
-    const searchInput = document.getElementById('searchInput');
+    // ---------- Referencias al DOM ----------
+    const $ = (id) => document.getElementById(id);
+    const header = $('top');
+    const contentEl = $('content');
+    const summaryEl = $('summary');
+    const barEl = $('bar');
+    const progressEl = $('progress');
+    const countEl = $('count');
+    const syncEl = $('sync');
+    const searchInput = $('searchInput');
+    const searchClear = $('searchClear');
+    const sortSelect = $('sortSelect');
+    const colsSelect = $('colsSelect');
+    const toastEl = $('toast');
+    const toastMsg = $('toastMsg');
+    const toastAction = $('toastAction');
+    const viewer = $('viewer');
 
+    // ---------- Estado ----------
     let currentUser = null;
     let cards = [];
-    // states[id] = true (Sí le) | false (No le) | ausente (sin marcar)
-    let states = {};
-    let currentFilter = 'all';
-    let searchQuery = '';
+    let states = {};          // states[id] = true (la tengo); ausente = pendiente
+    let filter = 'all';
+    let query = '';
+    let sortMode = 'number';
+    let visible = [];         // cartas visibles en el orden actual
+    let viewerIndex = 0;
+    let toastTimer = null;
 
-    const storageKey = () => `cards_sile_nole_${currentUser.id}`;
-    const saveLocalCache = () => localStorage.setItem(storageKey(), JSON.stringify(states));
+    const storageKey = () => `cards_owned_${currentUser.id}`;
+    const saveLocal = () => localStorage.setItem(storageKey(), JSON.stringify(states));
+    const isOwned = (id) => states[id] === true;
+    const serieOf = (id) => (id.match(/STH\d+/i)?.[0] ?? 'Sin serie').toUpperCase();
 
+    const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+
+    // ---------- Aviso ----------
+    function toast(message, action = null, duration = 5000) {
+      toastMsg.textContent = message;
+      if (action) {
+        toastAction.textContent = action.label;
+        toastAction.hidden = false;
+        toastAction.onclick = () => { action.run(); hideToast(); };
+      } else {
+        toastAction.hidden = true;
+        toastAction.onclick = null;
+      }
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, duration);
+    }
+    function hideToast() { toastEl.classList.remove('show'); }
+
+    // ---------- Sincronización ----------
+    function setSync(state) {
+      const labels = { saving: 'Guardando…', saved: 'Guardado', offline: 'Sin conexión' };
+      syncEl.dataset.state = state;
+      syncEl.textContent = labels[state];
+    }
+
+    // ---------- Datos ----------
     async function getAuthenticatedUser() {
       const { data, error } = await supabase.auth.getUser();
       if (error || !data?.user) {
@@ -355,172 +604,366 @@
 
       if (error) {
         console.warn('Error leyendo Supabase, usando caché local:', error.message);
+        setSync('offline');
         states = JSON.parse(localStorage.getItem(storageKey()) || '{}');
         return;
       }
 
       states = {};
-      for (const row of data ?? []) states[row.card_id] = Boolean(row.owned);
-      saveLocalCache();
+      for (const row of data ?? []) if (row.owned) states[row.card_id] = true;
+      saveLocal();
+      setSync('saved');
     }
 
-    async function setCardState(id, value) {
+    async function setCardState(id, owned) {
       const prev = states[id];
-      const remove = prev === value; // pulsar el mismo botón quita la marca
+      if (owned) states[id] = true;
+      else delete states[id];
+      saveLocal();
+      render({ keepFocusOn: id });
 
-      if (remove) delete states[id];
-      else states[id] = value;
-      saveLocalCache();
-      render();
-
-      const request = remove
-        ? supabase.from('card_states').delete().eq('user_id', currentUser.id).eq('card_id', id)
-        : supabase.from('card_states').upsert(
-            { user_id: currentUser.id, card_id: id, owned: value, updated_at: new Date().toISOString() },
+      setSync('saving');
+      const request = owned
+        ? supabase.from('card_states').upsert(
+            { user_id: currentUser.id, card_id: id, owned: true, updated_at: new Date().toISOString() },
             { onConflict: 'user_id,card_id' }
-          );
+          )
+        : supabase.from('card_states').delete().eq('user_id', currentUser.id).eq('card_id', id);
 
       const { error } = await request;
       if (error) {
         console.error('Error guardando en Supabase:', error.message);
         if (prev === undefined) delete states[id];
         else states[id] = prev;
-        saveLocalCache();
-        render();
-        alert('No se pudo guardar la marca. Inténtalo de nuevo.');
+        saveLocal();
+        render({ keepFocusOn: id });
+        setSync('offline');
+        toast('No se pudo guardar la marca. Inténtalo de nuevo.');
+      } else {
+        setSync('saved');
       }
     }
 
-    function statusOf(id) {
-      const v = states[id];
-      return v === true ? 'yes' : v === false ? 'no' : 'pending';
+    async function clearAll() {
+      if (!currentUser) return;
+      const snapshot = { ...states };
+      const count = Object.keys(snapshot).length;
+      if (count === 0) { toast('No hay marcas que quitar.'); return; }
+
+      setSync('saving');
+      const { error } = await supabase.from('card_states').delete().eq('user_id', currentUser.id);
+      if (error) {
+        setSync('offline');
+        toast('No se pudieron quitar las marcas.');
+        return;
+      }
+
+      states = {};
+      saveLocal();
+      render();
+      setSync('saved');
+      toast(`Se quitaron ${count} marcas.`, { label: 'Deshacer', run: () => restore(snapshot) }, 8000);
     }
 
+    async function restore(snapshot) {
+      const rows = Object.keys(snapshot).map((id) => ({
+        user_id: currentUser.id,
+        card_id: id,
+        owned: true,
+        updated_at: new Date().toISOString(),
+      }));
+      setSync('saving');
+      const { error } = await supabase.from('card_states').upsert(rows, { onConflict: 'user_id,card_id' });
+      if (error) {
+        setSync('offline');
+        toast('No se pudieron recuperar las marcas.');
+        return;
+      }
+      states = snapshot;
+      saveLocal();
+      render();
+      setSync('saved');
+    }
+
+    // ---------- Cálculos ----------
     function updateSummary() {
       const total = cards.length;
-      let yes = 0, no = 0;
-      for (const c of cards) {
-        const s = statusOf(c.id);
-        if (s === 'yes') yes++;
-        else if (s === 'no') no++;
-      }
-      const done = yes + no;
-      const pct = total ? (n) => `${((n / total) * 100).toFixed(2)}%` : () => '0%';
+      const owned = cards.filter((c) => isOwned(c.id)).length;
+      const pct = total ? (owned / total) * 100 : 0;
 
-      barYes.style.width = pct(yes);
-      barNo.style.width = pct(no);
+      barEl.style.width = `${pct}%`;
+      progressEl.setAttribute('aria-valuenow', String(Math.round(pct)));
+
       summaryEl.innerHTML =
-        `<strong>${done}</strong> de ${total} revisadas · ` +
-        `<strong>${yes}</strong> sí le · <strong>${no}</strong> no le · ` +
-        `<strong>${total - done}</strong> pendientes`;
+        `<strong>${owned}</strong> de ${total} cartas · ` +
+        `<strong>${total - owned}</strong> pendientes`;
     }
 
-    function buildCard(card) {
-      const status = statusOf(card.id);
+    function applyFilterAndSort() {
+      const q = query;
+      let list = cards.filter((c) => {
+        const matchesFilter =
+          filter === 'all' ||
+          (filter === 'owned' && isOwned(c.id)) ||
+          (filter === 'pending' && !isOwned(c.id));
+        const matchesSearch = !q || c.name.toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (sortMode === 'name') {
+        list.sort((a, b) => collator.compare(a.name, b.name));
+      } else if (sortMode === 'owned') {
+        list.sort((a, b) => Number(isOwned(b.id)) - Number(isOwned(a.id)) || collator.compare(a.id, b.id));
+      } else {
+        list.sort((a, b) => collator.compare(a.id, b.id));
+      }
+      return list;
+    }
+
+    // ---------- Construcción ----------
+    function buildCard(card, index) {
+      const owned = isOwned(card.id);
 
       const article = document.createElement('article');
-      article.className = `card ${status === 'yes' ? 'is-yes' : status === 'no' ? 'is-no' : ''}`;
+      article.className = `card${owned ? ' is-owned' : ''}`;
 
-      const sleeve = document.createElement('div');
+      const sleeve = document.createElement('button');
+      sleeve.type = 'button';
       sleeve.className = 'sleeve';
+      sleeve.dataset.id = card.id;
+      sleeve.setAttribute('role', 'checkbox');
+      sleeve.setAttribute('aria-checked', String(owned));
+      sleeve.setAttribute('aria-label', `${card.name}, ${owned ? 'marcada' : 'pendiente'}`);
+      sleeve.addEventListener('click', () => setCardState(card.id, !isOwned(card.id)));
 
       const img = document.createElement('img');
       img.src = card.file;
-      img.alt = card.name;
+      img.alt = '';
       img.loading = 'lazy';
       img.onerror = () => {
         article.classList.add('is-error');
-        img.alt = `${card.name} (imagen no encontrada)`;
+        sleeve.setAttribute('aria-label', `${card.name} (imagen no encontrada)`);
       };
 
       const stamp = document.createElement('span');
       stamp.className = 'stamp';
       stamp.setAttribute('aria-hidden', 'true');
-      stamp.textContent = status === 'yes' ? 'Sí le' : 'No le';
+      stamp.textContent = 'La tengo';
 
       sleeve.append(img, stamp);
 
-      const actions = document.createElement('div');
-      actions.className = 'actions';
+      const foot = document.createElement('div');
+      foot.className = 'card-foot';
 
-      const btnYes = document.createElement('button');
-      btnYes.type = 'button';
-      btnYes.className = 'btn-yes';
-      btnYes.textContent = '★ Sí le';
-      btnYes.setAttribute('aria-pressed', String(status === 'yes'));
-      btnYes.setAttribute('aria-label', `Sí le: ${card.name}`);
-      btnYes.addEventListener('click', () => setCardState(card.id, true));
+      const name = document.createElement('p');
+      name.className = 'card-name';
+      name.textContent = card.name;
 
-      const btnNo = document.createElement('button');
-      btnNo.type = 'button';
-      btnNo.className = 'btn-no';
-      btnNo.textContent = '✕ No le';
-      btnNo.setAttribute('aria-pressed', String(status === 'no'));
-      btnNo.setAttribute('aria-label', `No le: ${card.name}`);
-      btnNo.addEventListener('click', () => setCardState(card.id, false));
+      const expand = document.createElement('button');
+      expand.type = 'button';
+      expand.className = 'expand';
+      expand.textContent = '⤢';
+      expand.setAttribute('aria-label', `Ver ${card.name} en grande`);
+      expand.addEventListener('click', () => openViewer(index));
 
-      actions.append(btnYes, btnNo);
-      article.append(sleeve, actions);
+      foot.append(name, expand);
+      article.append(sleeve, foot);
       return article;
     }
 
-    function render() {
+    function render({ keepFocusOn = null } = {}) {
       updateSummary();
+      visible = applyFilterAndSort();
 
-      const visible = cards.filter((c) => {
-        const matchesFilter = currentFilter === 'all' || statusOf(c.id) === currentFilter;
-        const matchesSearch = !searchQuery || c.name.toLowerCase().includes(searchQuery);
-        return matchesFilter && matchesSearch;
+      const total = cards.length;
+      countEl.textContent = query || filter !== 'all'
+        ? `${visible.length} de ${total}`
+        : '';
+
+      // Agrupar por serie conservando el orden actual
+      const groups = new Map();
+      visible.forEach((card) => {
+        const key = serieOf(card.id);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(card);
       });
 
-      gridEl.replaceChildren();
+      const multiSerie = groups.size > 1 || (groups.size === 1 && !groups.has('SIN SERIE'));
+      contentEl.replaceChildren();
 
       if (visible.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'state';
         empty.innerHTML = cards.length === 0
-          ? '<h2>Aún no hay cartas</h2><p>Añade cartas a cards.json para empezar tu álbum.</p>'
+          ? '<h2>Aún no hay cartas</h2><p>Añade cartas a cards.json para empezar el álbum.</p>'
           : '<h2>Nada por aquí</h2><p>Ninguna carta coincide con el filtro o la búsqueda.</p>';
-        gridEl.appendChild(empty);
+        contentEl.appendChild(empty);
         return;
       }
 
-      const fragment = document.createDocumentFragment();
-      for (const card of visible) fragment.appendChild(buildCard(card));
-      gridEl.appendChild(fragment);
+      for (const [serie, list] of groups) {
+        const section = document.createElement('section');
+        section.className = 'group';
+
+        if (multiSerie) {
+          const head = document.createElement('div');
+          head.className = 'group-head';
+          const title = document.createElement('h2');
+          title.textContent = serie === 'SIN SERIE' ? 'Sin serie' : serie;
+          const ownedInGroup = cards.filter((c) => serieOf(c.id) === serie && isOwned(c.id)).length;
+          const totalInGroup = cards.filter((c) => serieOf(c.id) === serie).length;
+          const progress = document.createElement('span');
+          progress.textContent = `${ownedInGroup} de ${totalInGroup}`;
+          head.append(title, progress);
+          section.appendChild(head);
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        for (const card of list) {
+          grid.appendChild(buildCard(card, visible.indexOf(card)));
+        }
+        section.appendChild(grid);
+        contentEl.appendChild(section);
+      }
+
+      if (keepFocusOn) {
+        const el = contentEl.querySelector(`.sleeve[data-id="${CSS.escape(keepFocusOn)}"]`);
+        el?.focus({ preventScroll: true });
+      }
     }
 
-    function setFilter(filter) {
-      currentFilter = filter;
-      document.querySelectorAll('.segmented button').forEach((b) => {
-        b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
-      });
-      render();
+    // ---------- Visor ----------
+    function openViewer(index) {
+      viewerIndex = index;
+      renderViewer();
+      viewer.showModal();
     }
 
+    function renderViewer() {
+      const card = visible[viewerIndex];
+      if (!card) return;
+      const owned = isOwned(card.id);
+      $('viewerImg').src = card.file;
+      $('viewerImg').alt = card.name;
+      $('viewerName').textContent = card.name;
+      const toggle = $('viewerToggle');
+      toggle.textContent = owned ? 'Quitar marca' : 'La tengo';
+      toggle.className = owned ? 'btn ghost' : 'btn';
+      $('viewerPrev').disabled = viewerIndex === 0;
+      $('viewerNext').disabled = viewerIndex === visible.length - 1;
+    }
+
+    $('viewerPrev').addEventListener('click', () => {
+      if (viewerIndex > 0) { viewerIndex--; renderViewer(); }
+    });
+    $('viewerNext').addEventListener('click', () => {
+      if (viewerIndex < visible.length - 1) { viewerIndex++; renderViewer(); }
+    });
+    $('viewerClose').addEventListener('click', () => viewer.close());
+    $('viewerToggle').addEventListener('click', async () => {
+      const card = visible[viewerIndex];
+      await setCardState(card.id, !isOwned(card.id));
+      renderViewer();
+    });
+    viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+
+    // ---------- Teclado en la cuadrícula ----------
+    contentEl.addEventListener('keydown', (e) => {
+      const target = e.target;
+      if (!target.classList?.contains('sleeve')) return;
+
+      const sleeves = [...contentEl.querySelectorAll('.sleeve')];
+      const idx = sleeves.indexOf(target);
+      const cols = Number(getComputedStyle(document.documentElement).getPropertyValue('--cols')) || 6;
+      const moves = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
+      if (!(e.key in moves)) return;
+
+      e.preventDefault();
+      const next = Math.min(sleeves.length - 1, Math.max(0, idx + moves[e.key]));
+      sleeves[next]?.focus();
+    });
+
+    // ---------- Copiar faltantes ----------
+    async function copyMissing() {
+      const missing = cards.filter((c) => !isOwned(c.id)).map((c) => c.name);
+      if (missing.length === 0) { toast('¡No te faltan cartas!'); return; }
+
+      const text = missing.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      toast(`${missing.length} cartas faltantes copiadas.`);
+    }
+
+    // ---------- Eventos de controles ----------
     document.querySelectorAll('.segmented button').forEach((btn) => {
-      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        document.querySelectorAll('.segmented button').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        render();
+      });
     });
 
     searchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value.trim().toLowerCase();
+      query = e.target.value.trim().toLowerCase();
+      searchClear.hidden = !e.target.value;
       render();
     });
 
-    document.getElementById('resetBtn').addEventListener('click', async () => {
-      if (!currentUser) return;
-      if (!confirm('¿Quitar todas las marcas de Sí le y No le?')) return;
-
-      const { error } = await supabase.from('card_states').delete().eq('user_id', currentUser.id);
-      if (error) {
-        alert('No se pudieron limpiar las marcas: ' + error.message);
-        return;
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && searchInput.value) {
+        searchInput.value = '';
+        query = '';
+        searchClear.hidden = true;
+        render();
       }
+    });
 
-      states = {};
-      localStorage.removeItem(storageKey());
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      query = '';
+      searchClear.hidden = true;
+      searchInput.focus();
       render();
     });
+
+    sortSelect.addEventListener('change', () => {
+      sortMode = sortSelect.value;
+      render();
+    });
+
+    function setColumns(n) {
+      document.documentElement.style.setProperty('--cols', n);
+      colsSelect.value = String(n);
+      localStorage.setItem('cards_cols', String(n));
+    }
+    colsSelect.addEventListener('change', () => setColumns(Number(colsSelect.value)));
+
+    $('copyMissing').addEventListener('click', copyMissing);
+    $('clearBtn').addEventListener('click', clearAll);
+
+    // Atajo: "/" enfoca la búsqueda
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput && !viewer.open) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    // Cabecera compacta al desplazarse
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('is-compact', window.scrollY > 120);
+    }, { passive: true });
 
     supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') {
@@ -531,7 +974,11 @@
       }
     });
 
+    // ---------- Inicio ----------
     async function init() {
+      const savedCols = localStorage.getItem('cards_cols') || (window.innerWidth < 720 ? '3' : '6');
+      setColumns(Number(savedCols));
+
       try {
         currentUser = await getAuthenticatedUser();
         if (!currentUser) {
@@ -549,11 +996,11 @@
       } catch (err) {
         console.error(err);
         summaryEl.textContent = 'No se pudo cargar el álbum.';
-        gridEl.replaceChildren();
+        contentEl.replaceChildren();
         const msg = document.createElement('div');
         msg.className = 'state';
         msg.innerHTML = '<h2>Algo salió mal</h2><p>No se pudo cargar cards.json o sincronizar con Supabase.</p>';
-        gridEl.appendChild(msg);
+        contentEl.appendChild(msg);
       }
     }
 
