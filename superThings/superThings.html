@@ -3,166 +3,233 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Álbum de Cartas</title>
+  <title>Mi álbum de cartas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-top: #1d5fa7;
-      --bg-bottom: #123c6e;
-      --card-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-      --yes: #16a34a;
-      --no: #dc2626;
-      --panel: rgba(9, 28, 54, 0.72);
-      --text: #ffffff;
-      --muted: #cbd5e1;
+      /* Paleta: mesa de fieltro verde, papel de álbum y tinta */
+      --felt: #1f3d2b;
+      --felt-deep: #142a1d;
+      --paper: #f4ecd8;
+      --paper-edge: #fffaf0;
+      --ink: #1b1f1a;
+      --mustard: #e8b33a;
+      --tomato: #d9472b;
+      --muted: #6f6a58;
+
+      --display: "Fraunces", Georgia, "Times New Roman", serif;
+      --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
     * { box-sizing: border-box; }
 
+    html, body { height: 100%; }
+
     body {
       margin: 0;
+      font-family: var(--body);
+      color: var(--paper);
+      background:
+        radial-gradient(ellipse at 50% -10%, #2c5a3e 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 120%, var(--felt-deep) 0%, transparent 70%),
+        var(--felt);
+      background-attachment: fixed;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: var(--text);
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
     }
 
+    /* ---------- Cabecera ---------- */
     header {
       position: sticky;
       top: 0;
       z-index: 10;
-      backdrop-filter: blur(10px);
-      background: var(--panel);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 14px 20px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 6px 0 var(--felt-deep);
+      padding: 18px 24px 16px;
     }
 
     .toolbar {
-      max-width: 1380px;
+      max-width: 1320px;
       margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .title-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
+      gap: 6px 16px;
     }
 
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      font-size: 0.95rem;
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+      letter-spacing: -0.02em;
+      font-variation-settings: "opsz" 144;
     }
 
-    .badge {
-      padding: 4px 10px;
+    .summary {
+      font-size: 0.98rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .summary strong { color: var(--ink); font-weight: 700; }
+
+    .progress {
+      height: 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      font-weight: 600;
+      background: #e2d7b8;
+      overflow: hidden;
+      display: flex;
     }
+    .progress span {
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+    .progress .p-yes { background: var(--mustard); }
+    .progress .p-no { background: var(--tomato); }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .segmented button {
+      background: transparent;
+      color: var(--ink);
+      border: 0;
+      border-radius: 0;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .segmented button + button { border-left: 2px solid var(--ink); }
+    .segmented button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .search-wrap {
+      display: flex;
       gap: 8px;
       align-items: center;
     }
 
     input[type="search"] {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(0, 0, 0, 0.25);
-      color: #fff;
-      min-width: 210px;
+      font: inherit;
+      padding: 9px 14px;
+      min-width: 220px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: var(--paper-edge);
+      color: var(--ink);
     }
-
     input[type="search"]::placeholder { color: var(--muted); }
 
-    button {
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 8px 4px;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--tomato);
+      text-decoration: underline;
+      text-underline-offset: 3px;
       cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
-    button:active { transform: scale(0.97); }
-
-    .filter-btn {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--mustard);
+      outline-offset: 2px;
     }
 
-    .filter-btn.active {
-      background: #fff;
-      color: #0f172a;
-    }
-
-    .reset-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
+    /* ---------- Cuadrícula de cartas ---------- */
     main {
-      max-width: 1380px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 28px 20px 48px;
+      padding: 32px 24px 64px;
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 22px;
+      gap: 26px 22px;
     }
 
-    @media (max-width: 1180px) {
-      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    @media (max-width: 760px) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    }
-    @media (max-width: 520px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    }
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 720px)  { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; } }
+    @media (max-width: 460px)  { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    .card-item {
+    .card {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+      margin: 0;
     }
 
-    .card-frame {
+    .sleeve {
       position: relative;
-      border-radius: 12px;
-      overflow: hidden;
       aspect-ratio: 2 / 3;
-      background: rgba(0, 0, 0, 0.25);
-      box-shadow: var(--card-shadow);
-      border: 3px solid transparent;
-      transition: transform 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+      border-radius: 8px;
+      background: var(--paper-edge);
+      padding: 6px;
+      box-shadow: 4px 4px 0 var(--felt-deep);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
     }
 
-    .card-frame:hover { transform: translateY(-4px); }
-
-    .card-frame img {
+    .sleeve img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      border-radius: 4px;
+      background: #d8cfb4;
     }
 
-    .card-item.status-yes .card-frame {
-      border-color: #4ade80;
-    }
+    .card:hover .sleeve { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--felt-deep); }
 
-    .card-item.status-no .card-frame {
-      border-color: #f87171;
-      filter: grayscale(0.55) brightness(0.82);
+    .card.is-no .sleeve img { filter: grayscale(0.85) contrast(0.9); opacity: 0.6; }
+
+    /* Sello que aparece sobre la carta al marcarla */
+    .stamp {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-8deg);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      border: 3px solid currentColor;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
+    .card.is-yes .stamp { opacity: 1; color: #7a5300; background: var(--mustard); }
+    .card.is-no  .stamp { opacity: 1; color: #fff; background: var(--tomato); transform: translateX(-50%) rotate(6deg); }
 
     .actions {
       display: grid;
@@ -170,284 +237,327 @@
       gap: 6px;
     }
 
+    .actions button {
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+    .actions button:active { transform: scale(0.96); }
+
     .btn-yes {
-      background: rgba(22, 163, 74, 0.28);
-      color: #dcfce7;
-      border: 1px solid rgba(74, 222, 128, 0.45);
+      background: rgba(232, 179, 58, 0.15);
+      color: var(--mustard);
+      border-color: rgba(232, 179, 58, 0.5) !important;
     }
-    .btn-yes.active {
-      background: var(--yes);
-      color: #fff;
-      border-color: var(--yes);
-    }
+    .btn-yes[aria-pressed="true"] { background: var(--mustard); color: #3a2a00; border-color: var(--mustard) !important; }
 
     .btn-no {
-      background: rgba(220, 38, 38, 0.28);
-      color: #fee2e2;
-      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(217, 71, 43, 0.15);
+      color: #ff9a86;
+      border-color: rgba(217, 71, 43, 0.5) !important;
     }
-    .btn-no.active {
-      background: var(--no);
-      color: #fff;
-      border-color: var(--no);
+    .btn-no[aria-pressed="true"] { background: var(--tomato); color: #fff; border-color: var(--tomato) !important; }
+
+    .card.is-error .sleeve { opacity: 0.45; }
+
+    .state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 16px;
+      color: #cfe0d3;
+      font-size: 1.05rem;
+    }
+    .state h2 {
+      font-family: var(--display);
+      font-size: 1.5rem;
+      margin: 0 0 6px;
+      color: var(--paper);
     }
 
-    .empty {
-      text-align: center;
-      padding: 48px 16px;
-      color: var(--muted);
-      font-size: 1.05rem;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="toolbar">
-      <div class="stats">
-        <span class="badge" id="statTotal">Total: 0</span>
-        <span class="badge" id="statYes">Sí le: 0</span>
-        <span class="badge" id="statNo">No le: 0</span>
-        <span class="badge" id="statPending">Sin marcar: 0</span>
+      <div class="title-row">
+        <h1>Mi álbum</h1>
+        <p class="summary" id="summary" aria-live="polite">Cargando cartas…</p>
       </div>
+
+      <div class="progress" role="img" aria-label="Progreso del álbum" id="progress">
+        <span class="p-yes" id="barYes" style="width:0%"></span>
+        <span class="p-no" id="barNo" style="width:0%"></span>
+      </div>
+
       <div class="controls">
-        <input id="searchInput" type="search" placeholder="Buscar carta..." autocomplete="off" />
-        <button class="filter-btn active" data-filter="all">Todas</button>
-        <button class="filter-btn" data-filter="yes">Sí le</button>
-        <button class="filter-btn" data-filter="no">No le</button>
-        <button class="filter-btn" data-filter="pending">Sin marcar</button>
-        <button class="reset-btn" id="resetBtn" title="Borrar marcas guardadas">Limpiar</button>
+        <div class="segmented" role="group" aria-label="Filtrar cartas">
+          <button type="button" data-filter="all" aria-pressed="true">Todas</button>
+          <button type="button" data-filter="yes" aria-pressed="false">Sí le</button>
+          <button type="button" data-filter="no" aria-pressed="false">No le</button>
+          <button type="button" data-filter="pending" aria-pressed="false">Pendientes</button>
+        </div>
+
+        <div class="search-wrap">
+          <input id="searchInput" type="search" placeholder="Buscar carta…" autocomplete="off" aria-label="Buscar carta" />
+          <button type="button" class="link-btn" id="resetBtn">Limpiar marcas</button>
+        </div>
       </div>
     </div>
   </header>
 
   <main>
     <div class="grid" id="grid"></div>
-    <div class="empty" id="emptyState" hidden>No hay cartas que coincidan con el filtro.</div>
   </main>
 
   <script type="module">
-  import '../JavaScript/auth-check.js';
-  import { supabase } from '../JavaScript/supabase.js';
+    import '../JavaScript/auth-check.js';
+    import { supabase } from '../JavaScript/supabase.js';
 
-  let currentUser = null;
-  let cards = [];
-  // states[id] = true | false (si no existe la clave, está "sin marcar")
-  let states = {};
-  let currentFilter = 'all';
-  let searchQuery = '';
+    const gridEl = document.getElementById('grid');
+    const summaryEl = document.getElementById('summary');
+    const barYes = document.getElementById('barYes');
+    const barNo = document.getElementById('barNo');
+    const searchInput = document.getElementById('searchInput');
 
-  const gridEl = document.getElementById('grid');
-  const emptyEl = document.getElementById('emptyState');
+    let currentUser = null;
+    let cards = [];
+    // states[id] = true (Sí le) | false (No le) | ausente (sin marcar)
+    let states = {};
+    let currentFilter = 'all';
+    let searchQuery = '';
 
-  function storageKey() {
-    return `cards_sile_nole_${currentUser.id}`;
-  }
+    const storageKey = () => `cards_sile_nole_${currentUser.id}`;
+    const saveLocalCache = () => localStorage.setItem(storageKey(), JSON.stringify(states));
 
-  function saveLocalCache() {
-    localStorage.setItem(storageKey(), JSON.stringify(states));
-  }
-
-  async function getAuthenticatedUser() {
-    const { data, error } = await supabase.auth.getUser();
-    if (error || !data?.user) {
-      await new Promise((r) => setTimeout(r, 400));
-      const retry = await supabase.auth.getUser();
-      return retry.data?.user ?? null;
-    }
-    return data.user;
-  }
-
-  async function loadStatesFromSupabase() {
-    const { data, error } = await supabase
-      .from('card_states')
-      .select('card_id, owned')
-      .eq('user_id', currentUser.id);
-
-    if (error) {
-      console.warn('Error leyendo Supabase, usando caché local:', error.message);
-      states = JSON.parse(localStorage.getItem(storageKey()) || '{}');
-      return;
+    async function getAuthenticatedUser() {
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data?.user) {
+        await new Promise((r) => setTimeout(r, 400));
+        const retry = await supabase.auth.getUser();
+        return retry.data?.user ?? null;
+      }
+      return data.user;
     }
 
-    const remoteStates = {};
-    for (const row of data ?? []) {
-      remoteStates[row.card_id] = Boolean(row.owned);
+    async function loadStates() {
+      const { data, error } = await supabase
+        .from('card_states')
+        .select('card_id, owned')
+        .eq('user_id', currentUser.id);
+
+      if (error) {
+        console.warn('Error leyendo Supabase, usando caché local:', error.message);
+        states = JSON.parse(localStorage.getItem(storageKey()) || '{}');
+        return;
+      }
+
+      states = {};
+      for (const row of data ?? []) states[row.card_id] = Boolean(row.owned);
+      saveLocalCache();
     }
-    states = remoteStates;
-    saveLocalCache();
-  }
 
-  async function setCardState(id, ownedValue) {
-    const prev = states[id];
-    const shouldDelete = prev === ownedValue;
+    async function setCardState(id, value) {
+      const prev = states[id];
+      const remove = prev === value; // pulsar el mismo botón quita la marca
 
-    if (shouldDelete) delete states[id];
-    else states[id] = ownedValue;
-
-    saveLocalCache();
-    render();
-
-    const query = shouldDelete
-      ? supabase
-          .from('card_states')
-          .delete()
-          .eq('user_id', currentUser.id)
-          .eq('card_id', id)
-      : supabase.from('card_states').upsert(
-          {
-            user_id: currentUser.id,
-            card_id: id,
-            owned: ownedValue,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id,card_id' }
-        );
-
-    const { error } = await query;
-    if (error) {
-      console.error('Error guardando en Supabase:', error.message);
-      if (prev === undefined) delete states[id];
-      else states[id] = prev;
+      if (remove) delete states[id];
+      else states[id] = value;
       saveLocalCache();
       render();
+
+      const request = remove
+        ? supabase.from('card_states').delete().eq('user_id', currentUser.id).eq('card_id', id)
+        : supabase.from('card_states').upsert(
+            { user_id: currentUser.id, card_id: id, owned: value, updated_at: new Date().toISOString() },
+            { onConflict: 'user_id,card_id' }
+          );
+
+      const { error } = await request;
+      if (error) {
+        console.error('Error guardando en Supabase:', error.message);
+        if (prev === undefined) delete states[id];
+        else states[id] = prev;
+        saveLocalCache();
+        render();
+        alert('No se pudo guardar la marca. Inténtalo de nuevo.');
+      }
     }
-  }
 
-  function updateStats() {
-    const total = cards.length;
-    let yes = 0;
-    let no = 0;
-    for (const c of cards) {
-      if (states[c.id] === true) yes++;
-      else if (states[c.id] === false) no++;
+    function statusOf(id) {
+      const v = states[id];
+      return v === true ? 'yes' : v === false ? 'no' : 'pending';
     }
-    const pending = total - yes - no;
 
-    document.getElementById('statTotal').textContent = `Total: ${total}`;
-    document.getElementById('statYes').textContent = `Sí le: ${yes}`;
-    document.getElementById('statNo').textContent = `No le: ${no}`;
-    document.getElementById('statPending').textContent = `Sin marcar: ${pending}`;
-  }
+    function updateSummary() {
+      const total = cards.length;
+      let yes = 0, no = 0;
+      for (const c of cards) {
+        const s = statusOf(c.id);
+        if (s === 'yes') yes++;
+        else if (s === 'no') no++;
+      }
+      const done = yes + no;
+      const pct = total ? (n) => `${((n / total) * 100).toFixed(2)}%` : () => '0%';
 
-  function render() {
-    updateStats();
+      barYes.style.width = pct(yes);
+      barNo.style.width = pct(no);
+      summaryEl.innerHTML =
+        `<strong>${done}</strong> de ${total} revisadas · ` +
+        `<strong>${yes}</strong> sí le · <strong>${no}</strong> no le · ` +
+        `<strong>${total - done}</strong> pendientes`;
+    }
 
-    const filtered = cards.filter((c) => {
-      const val = states[c.id];
-      const st = val === true ? 'yes' : val === false ? 'no' : 'pending';
-      const matchesFilter = currentFilter === 'all' || st === currentFilter;
-      const matchesSearch = !searchQuery || c.name.toLowerCase().includes(searchQuery);
-      return matchesFilter && matchesSearch;
-    });
+    function buildCard(card) {
+      const status = statusOf(card.id);
 
-    gridEl.innerHTML = '';
-    emptyEl.hidden = filtered.length > 0;
+      const article = document.createElement('article');
+      article.className = `card ${status === 'yes' ? 'is-yes' : status === 'no' ? 'is-no' : ''}`;
 
-    for (const card of filtered) {
-      const val = states[card.id];
-      const st = val === true ? 'yes' : val === false ? 'no' : '';
-
-      const item = document.createElement('article');
-      item.className = `card-item ${st ? `status-${st}` : ''}`;
-
-      const frame = document.createElement('div');
-      frame.className = 'card-frame';
+      const sleeve = document.createElement('div');
+      sleeve.className = 'sleeve';
 
       const img = document.createElement('img');
       img.src = card.file;
       img.alt = card.name;
       img.loading = 'lazy';
       img.onerror = () => {
-        item.style.opacity = '0.45';
-        img.alt = `${card.name} (no encontrada)`;
+        article.classList.add('is-error');
+        img.alt = `${card.name} (imagen no encontrada)`;
       };
 
-      frame.appendChild(img);
+      const stamp = document.createElement('span');
+      stamp.className = 'stamp';
+      stamp.setAttribute('aria-hidden', 'true');
+      stamp.textContent = status === 'yes' ? 'Sí le' : 'No le';
+
+      sleeve.append(img, stamp);
 
       const actions = document.createElement('div');
       actions.className = 'actions';
 
       const btnYes = document.createElement('button');
       btnYes.type = 'button';
-      btnYes.className = `btn-yes ${val === true ? 'active' : ''}`;
-      btnYes.textContent = 'Sí le';
+      btnYes.className = 'btn-yes';
+      btnYes.textContent = '★ Sí le';
+      btnYes.setAttribute('aria-pressed', String(status === 'yes'));
+      btnYes.setAttribute('aria-label', `Sí le: ${card.name}`);
       btnYes.addEventListener('click', () => setCardState(card.id, true));
 
       const btnNo = document.createElement('button');
       btnNo.type = 'button';
-      btnNo.className = `btn-no ${val === false ? 'active' : ''}`;
-      btnNo.textContent = 'No le';
+      btnNo.className = 'btn-no';
+      btnNo.textContent = '✕ No le';
+      btnNo.setAttribute('aria-pressed', String(status === 'no'));
+      btnNo.setAttribute('aria-label', `No le: ${card.name}`);
       btnNo.addEventListener('click', () => setCardState(card.id, false));
 
       actions.append(btnYes, btnNo);
-      item.append(frame, actions);
-      gridEl.appendChild(item);
+      article.append(sleeve, actions);
+      return article;
     }
-  }
 
-  document.querySelectorAll('.filter-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentFilter = btn.dataset.filter;
+    function render() {
+      updateSummary();
+
+      const visible = cards.filter((c) => {
+        const matchesFilter = currentFilter === 'all' || statusOf(c.id) === currentFilter;
+        const matchesSearch = !searchQuery || c.name.toLowerCase().includes(searchQuery);
+        return matchesFilter && matchesSearch;
+      });
+
+      gridEl.replaceChildren();
+
+      if (visible.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'state';
+        empty.innerHTML = cards.length === 0
+          ? '<h2>Aún no hay cartas</h2><p>Añade cartas a cards.json para empezar tu álbum.</p>'
+          : '<h2>Nada por aquí</h2><p>Ninguna carta coincide con el filtro o la búsqueda.</p>';
+        gridEl.appendChild(empty);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const card of visible) fragment.appendChild(buildCard(card));
+      gridEl.appendChild(fragment);
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.segmented button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.filter === filter));
+      });
+      render();
+    }
+
+    document.querySelectorAll('.segmented button').forEach((btn) => {
+      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
       render();
     });
-  });
 
-  document.getElementById('searchInput').addEventListener('input', (e) => {
-    searchQuery = e.target.value.trim().toLowerCase();
-    render();
-  });
-
-  document.getElementById('resetBtn').addEventListener('click', async () => {
-    if (!currentUser) return;
-    if (!confirm('¿Borrar todas las marcas de Sí le / No le?')) return;
-
-    const { error } = await supabase
-      .from('card_states')
-      .delete()
-      .eq('user_id', currentUser.id);
-
-    if (error) {
-      alert('Error al limpiar: ' + error.message);
-      return;
-    }
-
-    states = {};
-    localStorage.removeItem(storageKey());
-    render();
-  });
-
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') {
-      currentUser = null;
-      states = {};
-      render();
-    }
-  });
-
-  async function init() {
-    try {
-      currentUser = await getAuthenticatedUser();
+    document.getElementById('resetBtn').addEventListener('click', async () => {
       if (!currentUser) return;
+      if (!confirm('¿Quitar todas las marcas de Sí le y No le?')) return;
 
-      const res = await fetch('./cards.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error('No se pudo cargar cards.json');
-      const data = await res.json();
-      cards = Array.isArray(data) ? data : [data];
+      const { error } = await supabase.from('card_states').delete().eq('user_id', currentUser.id);
+      if (error) {
+        alert('No se pudieron limpiar las marcas: ' + error.message);
+        return;
+      }
 
-      await loadStatesFromSupabase();
+      states = {};
+      localStorage.removeItem(storageKey());
       render();
-    } catch (err) {
-      gridEl.innerHTML = '';
-      emptyEl.hidden = false;
-      emptyEl.textContent =
-        'No se pudo cargar cards.json o sincronizar con Supabase.';
-      console.error(err);
-    }
-  }
+    });
 
-  init();
-</script>
+    supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        states = {};
+        cards = [];
+        render();
+      }
+    });
+
+    async function init() {
+      try {
+        currentUser = await getAuthenticatedUser();
+        if (!currentUser) {
+          summaryEl.textContent = 'Inicia sesión para ver tu álbum.';
+          return;
+        }
+
+        const res = await fetch('./cards.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar cards.json');
+        const data = await res.json();
+        cards = Array.isArray(data) ? data : [data];
+
+        await loadStates();
+        render();
+      } catch (err) {
+        console.error(err);
+        summaryEl.textContent = 'No se pudo cargar el álbum.';
+        gridEl.replaceChildren();
+        const msg = document.createElement('div');
+        msg.className = 'state';
+        msg.innerHTML = '<h2>Algo salió mal</h2><p>No se pudo cargar cards.json o sincronizar con Supabase.</p>';
+        gridEl.appendChild(msg);
+      }
+    }
+
+    init();
+  </script>
 </body>
 </html>
