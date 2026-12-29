@@ -1,10 +1,5 @@
 ﻿[
     {
-        "id":  "Background-CollectorsArea-STH-PowerCards_Logo-scaled.png",
-        "name":  "Background CollectorsArea STH PowerCards Logo scaled",
-        "file":  "./img/Background-CollectorsArea-STH-PowerCards_Logo-scaled.png"
-    },
-    {
         "id":  "Cards-STH18-Regular_01-Enigma.png",
         "name":  "Regular 01 Enigma",
         "file":  "./img/Cards-STH18-Regular_01-Enigma.png"
@@ -278,11 +273,6 @@
         "id":  "Cards-STH18-Regular-54.png",
         "name":  "Regular 54",
         "file":  "./img/Cards-STH18-Regular-54.png"
-    },
-    {
-        "id":  "Cards-STH18-UltraRare_01-UR-Seal.png",
-        "name":  "UltraRare 01 UR Seal",
-        "file":  "./img/Cards-STH18-UltraRare_01-UR-Seal.png"
     },
     {
         "id":  "Cards-STH18-UltraRare_02-UR-Enigma.png",
