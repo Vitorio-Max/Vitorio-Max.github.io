@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Álbum de Cartas</title>
+  <style>
+    :root {
+      --bg-top: #1d5fa7;
+      --bg-bottom: #123c6e;
+      --card-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      --yes: #16a34a;
+      --no: #dc2626;
+      --panel: rgba(9, 28, 54, 0.72);
+      --text: #ffffff;
+      --muted: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      background: var(--panel);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 14px 20px;
+    }
+
+    .toolbar {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="search"] {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      min-width: 210px;
+    }
+
+    input[type="search"]::placeholder { color: var(--muted); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .filter-btn.active {
+      background: #fff;
+      color: #0f172a;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    @media (max-width: 1180px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    }
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    }
+
+    .card-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-frame {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 2 / 3;
+      background: rgba(0, 0, 0, 0.25);
+      box-shadow: var(--card-shadow);
+      border: 3px solid transparent;
+      transition: transform 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+    }
+
+    .card-frame:hover { transform: translateY(-4px); }
+
+    .card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-item.status-yes .card-frame {
+      border-color: #4ade80;
+    }
+
+    .card-item.status-no .card-frame {
+      border-color: #f87171;
+      filter: grayscale(0.55) brightness(0.82);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-yes {
+      background: rgba(22, 163, 74, 0.28);
+      color: #dcfce7;
+      border: 1px solid rgba(74, 222, 128, 0.45);
+    }
+    .btn-yes.active {
+      background: var(--yes);
+      color: #fff;
+      border-color: var(--yes);
+    }
+
+    .btn-no {
+      background: rgba(220, 38, 38, 0.28);
+      color: #fee2e2;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+    .btn-no.active {
+      background: var(--no);
+      color: #fff;
+      border-color: var(--no);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="toolbar">
+      <div class="stats">
+        <span class="badge" id="statTotal">Total: 0</span>
+        <span class="badge" id="statYes">Sí le: 0</span>
+        <span class="badge" id="statNo">No le: 0</span>
+        <span class="badge" id="statPending">Sin marcar: 0</span>
+      </div>
+      <div class="controls">
+        <input id="searchInput" type="search" placeholder="Buscar carta..." autocomplete="off" />
+        <button class="filter-btn active" data-filter="all">Todas</button>
+        <button class="filter-btn" data-filter="yes">Sí le</button>
+        <button class="filter-btn" data-filter="no">No le</button>
+        <button class="filter-btn" data-filter="pending">Sin marcar</button>
+        <button class="reset-btn" id="resetBtn" title="Borrar marcas guardadas">Limpiar</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="emptyState" hidden>No hay cartas que coincidan con el filtro.</div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'cards_sile_nole_v1';
+    let cards = [];
+    let states = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    const gridEl = document.getElementById('grid');
+    const emptyEl = document.getElementById('emptyState');
+
+    function saveStates() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(states));
+    }
+
+    function setCardState(id, value) {
+      if (states[id] === value) {
+        delete states[id]; // pulsar de nuevo desmarca
+      } else {
+        states[id] = value;
+      }
+      saveStates();
+      render();
+    }
+
+    function updateStats() {
+      const total = cards.length;
+      let yes = 0;
+      let no = 0;
+      for (const c of cards) {
+        if (states[c.id] === 'yes') yes++;
+        else if (states[c.id] === 'no') no++;
+      }
+      const pending = total - yes - no;
+
+      document.getElementById('statTotal').textContent = `Total: ${total}`;
+      document.getElementById('statYes').textContent = `Sí le: ${yes}`;
+      document.getElementById('statNo').textContent = `No le: ${no}`;
+      document.getElementById('statPending').textContent = `Sin marcar: ${pending}`;
+    }
+
+    function render() {
+      updateStats();
+
+      const filtered = cards.filter((c) => {
+        const st = states[c.id] || 'pending';
+        const matchesFilter = currentFilter === 'all' || st === currentFilter;
+        const matchesSearch = !searchQuery || c.name.toLowerCase().includes(searchQuery);
+        return matchesFilter && matchesSearch;
+      });
+
+      gridEl.innerHTML = '';
+      emptyEl.hidden = filtered.length > 0;
+
+      for (const card of filtered) {
+        const st = states[card.id] || '';
+        const item = document.createElement('article');
+        item.className = `card-item ${st ? `status-${st}` : ''}`;
+
+        const frame = document.createElement('div');
+        frame.className = 'card-frame';
+
+        const img = document.createElement('img');
+        img.src = card.file;
+        img.alt = card.name;
+        img.loading = 'lazy';
+        img.onerror = () => {
+          item.style.opacity = '0.45';
+          img.alt = `${card.name} (no encontrada)`;
+        };
+
+        frame.appendChild(img);
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const btnYes = document.createElement('button');
+        btnYes.type = 'button';
+        btnYes.className = `btn-yes ${st === 'yes' ? 'active' : ''}`;
+        btnYes.textContent = 'Sí le';
+        btnYes.addEventListener('click', () => setCardState(card.id, 'yes'));
+
+        const btnNo = document.createElement('button');
+        btnNo.type = 'button';
+        btnNo.className = `btn-no ${st === 'no' ? 'active' : ''}`;
+        btnNo.textContent = 'No le';
+        btnNo.addEventListener('click', () => setCardState(card.id, 'no'));
+
+        actions.append(btnYes, btnNo);
+        item.append(frame, actions);
+        gridEl.appendChild(item);
+      }
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('¿Borrar todas las marcas de Sí le / No le?')) return;
+      states = {};
+      saveStates();
+      render();
+    });
+
+    async function init() {
+      try {
+        const res = await fetch('./cards.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar cards.json');
+        const data = await res.json();
+        cards = Array.isArray(data) ? data : [data];
+        render();
+      } catch (err) {
+        gridEl.innerHTML = '';
+        emptyEl.hidden = false;
+        emptyEl.textContent =
+          'No se pudo leer cards.json. Ejecuta el comando PowerShell y abre la carpeta con un servidor local (o GitHub Pages).';
+        console.error(err);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

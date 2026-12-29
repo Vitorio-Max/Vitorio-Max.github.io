@@ -1,0 +1,362 @@
+﻿[
+    {
+        "id":  "Background-CollectorsArea-STH-PowerCards_Logo-scaled.png",
+        "name":  "Background CollectorsArea STH PowerCards Logo scaled",
+        "file":  "./img/Background-CollectorsArea-STH-PowerCards_Logo-scaled.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_01-Enigma.png",
+        "name":  "Regular 01 Enigma",
+        "file":  "./img/Cards-STH18-Regular_01-Enigma.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_02-KidKazoom.png",
+        "name":  "Regular 02 KidKazoom",
+        "file":  "./img/Cards-STH18-Regular_02-KidKazoom.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_03-Multy.png",
+        "name":  "Regular 03 Multy",
+        "file":  "./img/Cards-STH18-Regular_03-Multy.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_04-SuperFighter.png",
+        "name":  "Regular 04 SuperFighter",
+        "file":  "./img/Cards-STH18-Regular_04-SuperFighter.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_05-RobotFighter.png",
+        "name":  "Regular 05 RobotFighter",
+        "file":  "./img/Cards-STH18-Regular_05-RobotFighter.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_06-UltraStriker-Enigma.png",
+        "name":  "Regular 06 UltraStriker Enigma",
+        "file":  "./img/Cards-STH18-Regular_06-UltraStriker-Enigma.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_07-MotoFighter-Multy.png",
+        "name":  "Regular 07 MotoFighter Multy",
+        "file":  "./img/Cards-STH18-Regular_07-MotoFighter-Multy.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_08-Hideout-HiddenPower.png",
+        "name":  "Regular 08 Hideout HiddenPower",
+        "file":  "./img/Cards-STH18-Regular_08-Hideout-HiddenPower.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_09-Supercar-LightningWings.png",
+        "name":  "Regular 09 Supercar LightningWings",
+        "file":  "./img/Cards-STH18-Regular_09-Supercar-LightningWings.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_10-MrKing.png",
+        "name":  "Regular 10 MrKing",
+        "file":  "./img/Cards-STH18-Regular_10-MrKing.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_11-KidFury.png",
+        "name":  "Regular 11 KidFury",
+        "file":  "./img/Cards-STH18-Regular_11-KidFury.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_12-ProfessorK.png",
+        "name":  "Regular 12 ProfessorK",
+        "file":  "./img/Cards-STH18-Regular_12-ProfessorK.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_13-MrKingT-Rex.png",
+        "name":  "Regular 13 MrKingT Rex",
+        "file":  "./img/Cards-STH18-Regular_13-MrKingT-Rex.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_14-UltraStriker-MrKing.png",
+        "name":  "Regular 14 UltraStriker MrKing",
+        "file":  "./img/Cards-STH18-Regular_14-UltraStriker-MrKing.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_15-UltraStriker-ProfessorK.png",
+        "name":  "Regular 15 UltraStriker ProfessorK",
+        "file":  "./img/Cards-STH18-Regular_15-UltraStriker-ProfessorK.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_16-MotoFighter-KidFury.png",
+        "name":  "Regular 16 MotoFighter KidFury",
+        "file":  "./img/Cards-STH18-Regular_16-MotoFighter-KidFury.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_17-BiteAttack.png",
+        "name":  "Regular 17 BiteAttack",
+        "file":  "./img/Cards-STH18-Regular_17-BiteAttack.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_18-HideoutHiddenFortress.png",
+        "name":  "Regular 18 HideoutHiddenFortress",
+        "file":  "./img/Cards-STH18-Regular_18-HideoutHiddenFortress.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_19-Supercar-MonsterJumbo.png",
+        "name":  "Regular 19 Supercar MonsterJumbo",
+        "file":  "./img/Cards-STH18-Regular_19-Supercar-MonsterJumbo.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_20-Supercar-PowerFlash.png",
+        "name":  "Regular 20 Supercar PowerFlash",
+        "file":  "./img/Cards-STH18-Regular_20-Supercar-PowerFlash.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_21-Lancelord.png",
+        "name":  "Regular 21 Lancelord",
+        "file":  "./img/Cards-STH18-Regular_21-Lancelord.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_22-SuperC.png",
+        "name":  "Regular 22 SuperC",
+        "file":  "./img/Cards-STH18-Regular_22-SuperC.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_23-Wondershine.png",
+        "name":  "Regular 23 Wondershine",
+        "file":  "./img/Cards-STH18-Regular_23-Wondershine.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_24-Plantastic.png",
+        "name":  "Regular 24 Plantastic",
+        "file":  "./img/Cards-STH18-Regular_24-Plantastic.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_25-Airblast.png",
+        "name":  "Regular 25 Airblast",
+        "file":  "./img/Cards-STH18-Regular_25-Airblast.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_26-GoldenWind.png",
+        "name":  "Regular 26 GoldenWind",
+        "file":  "./img/Cards-STH18-Regular_26-GoldenWind.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_27-Tricky.png",
+        "name":  "Regular 27 Tricky",
+        "file":  "./img/Cards-STH18-Regular_27-Tricky.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_28-Raspy.png",
+        "name":  "Regular 28 Raspy",
+        "file":  "./img/Cards-STH18-Regular_28-Raspy.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_29-Supercar-TurboStorm.png",
+        "name":  "Regular 29 Supercar TurboStorm",
+        "file":  "./img/Cards-STH18-Regular_29-Supercar-TurboStorm.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_30-DocVroom.png",
+        "name":  "Regular 30 DocVroom",
+        "file":  "./img/Cards-STH18-Regular_30-DocVroom.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_31-JackTheJuicer.png",
+        "name":  "Regular 31 JackTheJuicer",
+        "file":  "./img/Cards-STH18-Regular_31-JackTheJuicer.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_32-CrazyJet.png",
+        "name":  "Regular 32 CrazyJet",
+        "file":  "./img/Cards-STH18-Regular_32-CrazyJet.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_33-Lockdown.png",
+        "name":  "Regular 33 Lockdown",
+        "file":  "./img/Cards-STH18-Regular_33-Lockdown.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_34-Kactor.png",
+        "name":  "Regular 34 Kactor",
+        "file":  "./img/Cards-STH18-Regular_34-Kactor.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_35-MasterDry.png",
+        "name":  "Regular 35 MasterDry",
+        "file":  "./img/Cards-STH18-Regular_35-MasterDry.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_36-Tackleboy.png",
+        "name":  "Regular 36 Tackleboy",
+        "file":  "./img/Cards-STH18-Regular_36-Tackleboy.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_37-IceBrain.png",
+        "name":  "Regular 37 IceBrain",
+        "file":  "./img/Cards-STH18-Regular_37-IceBrain.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_38-SkateStar.png",
+        "name":  "Regular 38 SkateStar",
+        "file":  "./img/Cards-STH18-Regular_38-SkateStar.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_39-DareDart.png",
+        "name":  "Regular 39 DareDart",
+        "file":  "./img/Cards-STH18-Regular_39-DareDart.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_40-Helmellius.png",
+        "name":  "Regular 40 Helmellius",
+        "file":  "./img/Cards-STH18-Regular_40-Helmellius.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_41-Emmenstar.png",
+        "name":  "Regular 41 Emmenstar",
+        "file":  "./img/Cards-STH18-Regular_41-Emmenstar.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_42-Hardburger.png",
+        "name":  "Regular 42 Hardburger",
+        "file":  "./img/Cards-STH18-Regular_42-Hardburger.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_43-Bubbles.png",
+        "name":  "Regular 43 Bubbles",
+        "file":  "./img/Cards-STH18-Regular_43-Bubbles.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_44-Stomper.png",
+        "name":  "Regular 44 Stomper",
+        "file":  "./img/Cards-STH18-Regular_44-Stomper.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_45-WinWilliams.png",
+        "name":  "Regular 45 WinWilliams",
+        "file":  "./img/Cards-STH18-Regular_45-WinWilliams.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_46-Coldbert.png",
+        "name":  "Regular 46 Coldbert",
+        "file":  "./img/Cards-STH18-Regular_46-Coldbert.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_47-RolloXtreme.png",
+        "name":  "Regular 47 RolloXtreme",
+        "file":  "./img/Cards-STH18-Regular_47-RolloXtreme.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_48-Targeton.png",
+        "name":  "Regular 48 Targeton",
+        "file":  "./img/Cards-STH18-Regular_48-Targeton.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_49-Disgrater.png",
+        "name":  "Regular 49 Disgrater",
+        "file":  "./img/Cards-STH18-Regular_49-Disgrater.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_50-Excalibad.png",
+        "name":  "Regular 50 Excalibad",
+        "file":  "./img/Cards-STH18-Regular_50-Excalibad.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_51-FreneticFries.png",
+        "name":  "Regular 51 FreneticFries",
+        "file":  "./img/Cards-STH18-Regular_51-FreneticFries.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_52-PopShock.png",
+        "name":  "Regular 52 PopShock",
+        "file":  "./img/Cards-STH18-Regular_52-PopShock.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular_55-DuoLicious.png",
+        "name":  "Regular 55 DuoLicious",
+        "file":  "./img/Cards-STH18-Regular_55-DuoLicious.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular-53.png",
+        "name":  "Regular 53",
+        "file":  "./img/Cards-STH18-Regular-53.png"
+    },
+    {
+        "id":  "Cards-STH18-Regular-54.png",
+        "name":  "Regular 54",
+        "file":  "./img/Cards-STH18-Regular-54.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_01-UR-Seal.png",
+        "name":  "UltraRare 01 UR Seal",
+        "file":  "./img/Cards-STH18-UltraRare_01-UR-Seal.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_02-UR-Enigma.png",
+        "name":  "UltraRare 02 UR Enigma",
+        "file":  "./img/Cards-STH18-UltraRare_02-UR-Enigma.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_03-UR-KidKazoom.png",
+        "name":  "UltraRare 03 UR KidKazoom",
+        "file":  "./img/Cards-STH18-UltraRare_03-UR-KidKazoom.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_04-UR-Multy.png",
+        "name":  "UltraRare 04 UR Multy",
+        "file":  "./img/Cards-STH18-UltraRare_04-UR-Multy.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_05-UR-Roarrior.png",
+        "name":  "UltraRare 05 UR Roarrior",
+        "file":  "./img/Cards-STH18-UltraRare_05-UR-Roarrior.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_06-UR-Silverhorn.png",
+        "name":  "UltraRare 06 UR Silverhorn",
+        "file":  "./img/Cards-STH18-UltraRare_06-UR-Silverhorn.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_07-UR-Tentaclash.png",
+        "name":  "UltraRare 07 UR Tentaclash",
+        "file":  "./img/Cards-STH18-UltraRare_07-UR-Tentaclash.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_08-UR-MrKing.png",
+        "name":  "UltraRare 08 UR MrKing",
+        "file":  "./img/Cards-STH18-UltraRare_08-UR-MrKing.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_09-UR-KidFury.png",
+        "name":  "UltraRare 09 UR KidFury",
+        "file":  "./img/Cards-STH18-UltraRare_09-UR-KidFury.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_10-UR-Drako.png",
+        "name":  "UltraRare 10 UR Drako",
+        "file":  "./img/Cards-STH18-UltraRare_10-UR-Drako.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_11-UR-Kokong.png",
+        "name":  "UltraRare 11 UR Kokong",
+        "file":  "./img/Cards-STH18-UltraRare_11-UR-Kokong.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_12-UR-Hiss.png",
+        "name":  "UltraRare 12 UR Hiss",
+        "file":  "./img/Cards-STH18-UltraRare_12-UR-Hiss.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_13-UR-SuperFighter.png",
+        "name":  "UltraRare 13 UR SuperFighter",
+        "file":  "./img/Cards-STH18-UltraRare_13-UR-SuperFighter.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_14-UR-MotoFighter-KidFury.png",
+        "name":  "UltraRare 14 UR MotoFighter KidFury",
+        "file":  "./img/Cards-STH18-UltraRare_14-UR-MotoFighter-KidFury.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_15-UR-MotoFighter-Multy.png",
+        "name":  "UltraRare 15 UR MotoFighter Multy",
+        "file":  "./img/Cards-STH18-UltraRare_15-UR-MotoFighter-Multy.png"
+    },
+    {
+        "id":  "Cards-STH18-UltraRare_16-UR-MrKingTrex.png",
+        "name":  "UltraRare 16 UR MrKingTrex",
+        "file":  "./img/Cards-STH18-UltraRare_16-UR-MrKingTrex.png"
+    }
+]
